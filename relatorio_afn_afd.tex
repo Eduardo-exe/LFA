@@ -1,0 +1,150 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\geometry{margin=2.5cm}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{gray!10},
+  frame=single,
+  breaklines=true,
+  columns=fullflexible
+}
+
+\title{\textbf{Relatório da 3ª Avaliação}\\
+Implementação do Algoritmo de Transformação AFN $\rightarrow$ AFD}
+\author{Disciplina: Linguagens Formais e Autômatos (LFA)}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\section{Introdução e Especificação do Problema}
+Este relatório apresenta a resolução teórica e a implementação computacional do algoritmo de conversão de um Autômato Finito Não-Determinístico (AFN) para um Autômato Finito Determinístico (AFD) equivalente, conforme os requisitos da 3ª avaliação da disciplina de Linguagens Formais e Autômatos (LFA).
+
+De acordo com a especificação fornecida, o autômato de entrada obedece às seguintes restrições:
+\begin{itemize}
+  \item No máximo \textbf{4 estados};
+  \item No máximo \textbf{8 transições};
+  \item No máximo \textbf{3 símbolos} no alfabeto.
+\end{itemize}
+
+O sistema foi desenvolvido como uma aplicação web interativa hospedada localmente com suporte a exposição por túnel público, permitindo que o professor realize testes diretamente pelo navegador com diferentes casos de entrada.
+
+\section{Fundamentação Teórica: Construção de Subconjuntos}
+Um AFN é definido formalmente pela quíntupla $M = (Q, \Sigma, \delta, q_0, F)$, onde:
+\begin{itemize}
+  \item $Q$ é o conjunto finito de estados;
+  \item $\Sigma$ é o alfabeto de entrada;
+  \item $\delta : Q \times (\Sigma \cup \{\varepsilon\}) \rightarrow \mathcal{P}(Q)$ é a função programa (transição);
+  \item $q_0 \in Q$ é o estado inicial;
+  \item $F \subseteq Q$ é o conjunto de estados finais (de aceitação).
+\end{itemize}
+
+O AFD equivalente $M' = (Q', \Sigma, \delta', q'_0, F')$ é obtido pelo método da \textbf{Construção de Subconjuntos} (\textit{Subset Construction}):
+\begin{enumerate}
+  \item O estado inicial do AFD é o fecho-$\varepsilon$ do estado inicial do AFN: $q'_0 = \text{fecho-}\varepsilon(\{q_0\})$.
+  \item Para cada estado composto $S \in Q'$ (que representa um subconjunto $S \subseteq Q$) e cada símbolo $a \in \Sigma$, calcula-se:
+  \[
+    \delta'(S, a) = \bigcup_{q \in S} \text{fecho-}\varepsilon(\delta(q, a)).
+  \]
+  \item Novos subconjuntos não vazios alcançados são adicionados à fila de processamento até que todas as transições alcançáveis sejam exploradas.
+  \item Um estado $S \in Q'$ pertence ao conjunto de estados finais $F'$ se, e somente se, $S \cap F \neq \emptyset$.
+\end{enumerate}
+
+\section{Resolução Passo a Passo do Exemplo Proposto}
+Considere o exemplo de entrada fornecido no enunciado:
+\begin{lstlisting}
+Informe os estados do automato:
+0, 1, 2, 3
+Informe o estado inicial:
+0
+Informe a funcao programa:
+0a2
+0a3
+2b1
+1b0
+Informe os estados finais:
+0, 3
+\end{lstlisting}
+
+\subsection{Definição do AFN de Entrada}
+\begin{itemize}
+  \item $Q = \{0, 1, 2, 3\}$ (4 estados);
+  \item $\Sigma = \{a, b\}$ (2 símbolos);
+  \item $q_0 = 0$;
+  \item $F = \{0, 3\}$;
+  \item Transições (4 no total): $\delta(0, a) = \{2, 3\}$, $\delta(2, b) = \{1\}$, $\delta(1, b) = \{0\}$.
+\end{itemize}
+
+\subsection{Execução da Construção de Subconjuntos}
+Como não há transições vazias ($\varepsilon$), temos:
+\begin{enumerate}
+  \item \textbf{Estado inicial:} $D_0 = \{0\}$. Como $0 \in F$, $D_0$ é estado final.
+  \item \textbf{Processando $D_0 = \{0\}$:}
+  \begin{itemize}
+    \item $\delta'(\{0\}, a) = \delta(0, a) = \{2, 3\} \Rightarrow$ cria-se o novo estado $D_1 = \{2, 3\}$. Como $3 \in F$, $D_1$ é final.
+    \item $\delta'(\{0\}, b) = \delta(0, b) = \emptyset$ (sem transição).
+  \end{itemize}
+  \item \textbf{Processando $D_1 = \{2, 3\}$:}
+  \begin{itemize}
+    \item $\delta'(\{2, 3\}, a) = \delta(2, a) \cup \delta(3, a) = \emptyset$.
+    \item $\delta'(\{2, 3\}, b) = \delta(2, b) \cup \delta(3, b) = \{1\} \cup \emptyset = \{1\} \Rightarrow$ cria-se $D_2 = \{1\}$ (não final).
+  \end{itemize}
+  \item \textbf{Processando $D_2 = \{1\}$:}
+  \begin{itemize}
+    \item $\delta'(\{1\}, a) = \delta(1, a) = \emptyset$.
+    \item $\delta'(\{1\}, b) = \delta(1, b) = \{0\} = D_0$.
+  \end{itemize}
+\end{enumerate}
+
+\subsection{AFD Resultante}
+O AFD equivalente possui $Q' = \{D_0, D_1, D_2\}$ com $q'_0 = D_0$ e $F' = \{D_0, D_1\}$. Sua tabela de transição é apresentada na Tabela~\ref{tab:afd}.
+
+\begin{table}[h!]
+\centering
+\caption{Tabela de transição do AFD resultante para o exemplo do enunciado.}
+\label{tab:afd}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Estado ($Q'$)} & \textbf{$a$} & \textbf{$b$} \\
+\midrule
+$\rightarrow *\; D_0 = \{0\}$    & $D_1 = \{2, 3\}$ & --- \\
+$*\; D_1 = \{2, 3\}$           & ---              & $D_2 = \{1\}$ \\
+$D_2 = \{1\}$                  & ---              & $D_0 = \{0\}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Validação com Cadeias de Teste}
+\begin{itemize}
+  \item $\varepsilon$ (palavra vazia): permanece em $D_0 = \{0\} \in F' \Rightarrow$ \textbf{Aceita}.
+  \item $a$: $D_0 \xrightarrow{a} D_1 \in F' \Rightarrow$ \textbf{Aceita}.
+  \item $ab$: $D_0 \xrightarrow{a} D_1 \xrightarrow{b} D_2 \notin F' \Rightarrow$ \textbf{Rejeitada}.
+  \item $abb$: $D_0 \xrightarrow{a} D_1 \xrightarrow{b} D_2 \xrightarrow{b} D_0 \in F' \Rightarrow$ \textbf{Aceita}.
+\end{itemize}
+
+\section{Arquitetura da Implementação Web}
+Para disponibilizar a solução em formato interativo e acessível remotamente, o projeto foi estruturado no diretório \texttt{afn-afd-web/} sem dependências externas:
+\begin{itemize}
+  \item \texttt{afn\_afd.py}: implementação do parser de estados e transições (suportando formato compacto como \texttt{0a2} e separado como \texttt{q0 -> a -> q1}), validação das restrições do trabalho, algoritmo de construção de subconjuntos com suporte a fecho-$\varepsilon$ e simulador comparativo AFN vs.\ AFD.
+  \item \texttt{server.py}: servidor HTTP multi-thread (\texttt{ThreadingHTTPServer}) expondo os endpoints \texttt{POST /api/convert}, \texttt{POST /api/simulate} e \texttt{GET /api/health}, além dos arquivos estáticos.
+  \item \texttt{static/index.html}, \texttt{style.css}, \texttt{app.js}: interface web com carregamento automático do exemplo do enunciado, renderização dinâmica de grafos em SVG para o AFN e o AFD, tabela de transição, registro passo a passo e testador de palavras.
+  \item \texttt{test\_afn\_afd.py}: suíte de testes automatizados com \texttt{unittest} validando o exemplo do enunciado, limites de restrição, estados com múltiplos caracteres, transições vazias ($\varepsilon$, $\lambda$, \texttt{\&}) e inclusão opcional do estado de erro ($\emptyset$).
+  \item \texttt{iniciar\_servidor.sh}: script único para iniciar o servidor local e abrir o túnel público HTTPS via \texttt{localhost.run}.
+\end{itemize}
+
+\section{Conclusão}
+A solução implementada atende integralmente aos requisitos e restrições da avaliação, oferecendo tanto a conversão exata via Construção de Subconjuntos quanto ferramentas visuais e de simulação que facilitam a conferência dos resultados pelo professor através de acesso remoto via navegador.
+
+\end{document}

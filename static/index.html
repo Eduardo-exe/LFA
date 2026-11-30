@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Conversor AFN → AFD | LFA</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div>
+        <h1>Conversor AFN → AFD</h1>
+        <p class="subtitle">Linguagens Formais e Autômatos — Construção de Subconjuntos (3ª Avaliação)</p>
+      </div>
+      <span class="badge">Máx: 4 estados · 8 transições · 3 símbolos</span>
+    </div>
+  </header>
+
+  <main class="container grid-layout">
+    <!-- Painel de Entrada -->
+    <section class="card input-card">
+      <div class="card-header">
+        <h2>Entrada do AFN</h2>
+        <div class="preset-bar">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-preset-pdf">Exemplo do PDF</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-preset-ab">Termina com "ab"</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-preset-eps">Com ε-transição</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-clear">Limpar</button>
+        </div>
+      </div>
+
+      <form id="afn-form">
+        <div class="form-group">
+          <label for="states">Informe os estados do autômato:</label>
+          <input type="text" id="states" name="states" placeholder="Ex: 0, 1, 2, 3" required />
+          <small>Separe os estados por vírgula ou espaço.</small>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="initial">Informe o estado inicial:</label>
+            <input type="text" id="initial" name="initial" placeholder="Ex: 0" required />
+          </div>
+          <div class="form-group">
+            <label for="finals">Informe os estados finais:</label>
+            <input type="text" id="finals" name="finals" placeholder="Ex: 0, 3" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="transitions">Informe a função programa:</label>
+          <textarea id="transitions" name="transitions" rows="6" placeholder="0a2&#10;0a3&#10;2b1&#10;1b0"></textarea>
+          <small>Uma transição por linha. Aceita formato compacto (<code>0a2</code>) ou separado (<code>0, a, 2</code> ou <code>0 -&gt; a -&gt; 2</code>). Use <code>ε</code> ou <code>λ</code> para transição vazia.</small>
+        </div>
+
+        <div class="options-box">
+          <label class="checkbox-label">
+            <input type="checkbox" id="enforce-limits" checked />
+            <span>Aplicar restrições do trabalho (máx. 4 estados, 8 transições, 3 símbolos)</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="include-dead" />
+            <span>AFD completo (incluir estado de erro ∅)</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="amp-epsilon" />
+            <span>Tratar <code>&amp;</code> como transição vazia (ε)</span>
+          </label>
+        </div>
+
+        <div id="error-box" class="alert alert-error hidden"></div>
+
+        <button type="submit" class="btn btn-primary btn-full">Converter AFN para AFD</button>
+      </form>
+    </section>
+
+    <!-- Painel de Resultados -->
+    <section class="results-col">
+      <div id="empty-state" class="card empty-state">
+        <p>Preencha os dados do AFN ao lado (ou clique em <strong>Exemplo do PDF</strong>) e clique em <strong>Converter AFN para AFD</strong>.</p>
+      </div>
+
+      <div id="results-area" class="hidden">
+        <!-- Resumo Formal -->
+        <div class="card">
+          <h2>Definição Formal do AFD Resultante</h2>
+          <div id="formal-summary" class="formal-summary"></div>
+        </div>
+
+        <!-- Grafos SVG -->
+        <div class="graphs-grid">
+          <div class="card">
+            <div class="card-header">
+              <h3>Grafo do AFN (Entrada)</h3>
+              <span class="legend-hint">→ inicial &nbsp;|&nbsp; ◎ final</span>
+            </div>
+            <div class="svg-wrapper" id="afn-graph"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3>Grafo do AFD (Saída)</h3>
+              <span class="legend-hint">→ inicial &nbsp;|&nbsp; ◎ final</span>
+            </div>
+            <div class="svg-wrapper" id="afd-graph"></div>
+          </div>
+        </div>
+
+        <!-- Tabela de Transição do AFD -->
+        <div class="card">
+          <h2>Tabela de Transição do AFD</h2>
+          <div class="table-responsive" id="afd-table-container"></div>
+        </div>
+
+        <!-- Testador de Palavras -->
+        <div class="card">
+          <h2>Testar Cadeia (Simulação AFN vs AFD)</h2>
+          <form id="sim-form" class="sim-form">
+            <input type="text" id="test-word" placeholder="Digite a cadeia (ex: ab, abb, ou deixe vazio para ε)" />
+            <button type="submit" class="btn btn-secondary">Testar Palavra</button>
+          </form>
+          <div id="sim-error" class="alert alert-error hidden"></div>
+          <div id="sim-output" class="sim-output hidden"></div>
+        </div>
+
+        <!-- Passo a passo -->
+        <div class="card">
+          <h2>Passo a Passo (Construção de Subconjuntos)</h2>
+          <ol id="steps-list" class="steps-list"></ol>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
